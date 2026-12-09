@@ -8,7 +8,12 @@
 </head>
 <body>
   <header class="masthead">
-    <h1>Frisbee<br>in Motion</h1>
+    <div>
+      <h1>Frisbee<br>in Motion</h1>
+      <a class="presentation-link" href="Joshua_Samatv_Presentation.mp4">Presentation</a>
+      <br>
+      <a class="presentation-link" href="Frisbee%20In%20Motion.pdf">Slides (PDF)</a>
+    </div>
     <div class="field" aria-hidden="true">
       <div class="field-lines"></div>
       <div class="flight-path"></div>
@@ -29,15 +34,179 @@
     <main>
       <section id="motivation" aria-labelledby="motivation-title">
         <h2 id="motivation-title">Motivation</h2>
+        <p>Ultimate Frisbee, while growing in popularity, has limited technological advances concerning filming the sport and keeping track of stats. An ultimate disc is relatively small and gets thrown around the field at up to 50 mph. Combined with the common usage of drones to record games,
+          film is subjected to drifting, tilting, and camera shake making tracking discs extremely hard. As a result, stat tracking and using film for analysis is not a very viable option for most Ultimate Frisbee teams. Applications like Statto, a Professional Ultimate Frisbee stat tracker, attempt to solve this problem by allowing users to manually input disk passing and movement. While the app does have very helpful visualizations generated from this data, the manual input of data is subject to a lot of errors and needs to be replaced. Hence the creation of Frisbee In Motion: a true Ultimate Frisbee object detector with spatial awareness, disc and player tracking, trajectory analysis, and much more. </p>
       </section>
       <section id="approach" aria-labelledby="approach-title">
         <h2 id="approach-title">Approach</h2>
+        <figure class="project-figure">
+          <img src="figures/Screenshot%202026-12-09%20at%203.00.59%E2%80%AFPM.png" width="1908" height="744" alt="Drone footage feeds a YOLO11 baseline, then branches into YOLO11 and ByteTrack player tracking and TrackNet disc tracking. Both branches feed game statistics.">
+          <figcaption>Figure 1. Frisbee in Motion processing pipeline.</figcaption>
+        </figure>
+        <p>For the approach, we needed a way to take an entire corpus
+          of drone footage, provided by our Ultimate Frisbee Team,
+          and turn it into disc detections with top-down player movement.
+          The entire project can be organized into a pipeline shown in Figure 1.
+          To start, we used a pretrained You Only Look Once 11 (YOLO11s) model.
+          YOLO11s is a deep learning model developed by Ultralytics specifically for
+          object deteciton. With its preset frisbee detection mode enabled, we utilized its results
+          to set a baseline for detecting the disc in individual drone frames.
+          Since an ultimate frisbee disk is white, it struggled in the footage to differentiate
+          between different white objects and lost track of the disk multiple times.
+        </p>
+        <figure class="project-figure">
+          <video controls preload="metadata" aria-label="YOLO baseline disc detection">
+            <source src="figures/Game%20to%203_P1%20%28YOLO%29.mp4" type="video/mp4">
+            <a href="figures/Game%20to%203_P1%20%28YOLO%29.mp4">Open the YOLO baseline video</a>
+          </video>
+          <figcaption>YOLO baseline disc detection on Game to 3, Point 1.</figcaption>
+        </figure>
+        <p>As seen in this clip where we ran the YOLO baseline, the model it did not pick up the disk
+          for the majority of frames frames and did confuse the disk with the white markers and jerseys on the field multiple times.
+          Thus, YOLO11 proves to be a helpful baseline and helped set development goals for better frisbee detection.
+        </p>
+        <p>
+          We then branched the project into two development directions.
+          One was implementing, training, and building off of TrackNet,
+          a neural network that can be trained to locate small, fast moving objects,
+          to help better track disc position. Another was utilizing a combination
+          of YOLO11s and ByteTrack to track and ID every player on the field. ByteTrack is a detection algorithm
+          that can linke the detection YOLO11s find across frames.
+          We then combined the results of both the improved disc tracker and the
+          new player tracker to generate statistics of the game.
+        </p>
       </section>
       <section id="implementation" aria-labelledby="implementation-title">
         <h2 id="implementation-title">Implementation</h2>
+        <h3>Player Tracking</h3>
+        <figure class="project-figure">
+          <img src="figures/darkvlight/player-tracking-masked-frame.jpg" width="1280" height="720" alt="Drone footage of an ultimate field with colored bounding boxes and numbered roster IDs for all 14 players.">
+          <figcaption>Figure 2. All 14 Dark vs. Light players with roster IDs.</figcaption>
+        </figure>
+        <p>To implement player tracking, we utilize both YOLO11s and ByteTrack. Essentially
+        YOLO11s is able to individually detect each player in a frame and draws a box around them. Then ByteTrack links boxes
+        across consecturive frames so the same player keeps a consistent tracking ID as they move. Given that there are only 14 players on a point
+        at a time, we limit each frame to detect a max of 14 different IDs and try to perserve their IDs throghout the point.
+        However we did come accross a problem where if players came too close toether or overlapped, ByteTrack could change
+        player IDs, so we developed an algorithm to also track recent player's last position, recent direciton of movmenet, and jersey appearance to reconnect the detection
+        to the right roster number. Figure 3 shows the roster tracking across consecutive frames.</p>
+        <figure class="project-figure">
+          <video controls preload="none" width="1280" height="720" poster="figures/darkvlight/player-tracking-masked-frame.jpg" aria-label="Player roster tracking">
+            <source src="figures/darkvlight/player-tracking-masked-demo.mp4" type="video/mp4">
+            <a href="figures/darkvlight/player-tracking-masked-demo.mp4">Open the video</a>
+          </video>
+          <figcaption>Figure 3. Dark vs. Light roster tracking with all 14 players highlighted. </figcaption>
+        </figure>
+
+        <p>Once player tracking is set up, we began to generate top down movment of each player and the field. Essentially to get a top down view of the field, we used a homography
+        based off of different lines that came from the field such as the sidelines and the endzone markers. We then utilized
+        the bottom center of each player's box to traingulate their position on this top down field. Figure 4 shows the result of this top down generation.</p>
+        <figure class="project-figure">
+          <video controls preload="none" width="1280" height="768" poster="figures/darkvlight/top-down-masked-frame.jpg" aria-label="Dark vs. Light top-down player movement with trails">
+            <source src="figures/darkvlight/top-down-masked-demo.mp4" type="video/mp4">
+            <a href="figures/darkvlight/top-down-masked-demo.mp4">Open the top-down movement video</a>
+          </video>
+          <figcaption>Figure 4. The same seven-second clip with player movement trails projected onto the top-down field.</figcaption>
+        </figure>
+
+        <p>Because of this new orientation of the field we could now generate heat maps of each team, showing where each team spent most of the time
+        on the field.</p>
+        <figure class="project-figure">
+          <img src="figures/darkvlight/team-heatmap.png" width="2160" height="873" alt="Side-by-side field occupancy heatmaps for the dark and light teams.">
+          <figcaption>Figure 5. Tracked player occupancy by team across the full Dark vs. Light clip.</figcaption>
+        </figure>
+
+
+
+        <h3>Disc Tracking</h3>
+        <h3>Game Statistics</h3>
+        <p>Once disk tracking and player tracking was completed, we needed to combine both streams of work to implement game statsitics.
+        To track the disc motion through players, we broke it down into four scenarios when the disk was: in flight, being caught, being held, and being released.
+        When the disk was in flight we were simply able to use TrackNet to detect and follow the disc across frames. When a player was going to catch the disk, 
+        we compared the discs movement and the players upper body (or top half of the YOLO11s box). If the disc is seen with the same player across multiple frames or if the disc slows or disappears near them, we have enough
+        evidence to conclude that the player had caught the disk. In order to detect if the disk was being held, once they caught it and the disk was not visible or able to 
+        be detected, we were able to breifly "infer" that they had possession of the disk. On release, we looked for whether the disc had been detected near the player who caught it to prevent any stray detections.
+        Once this logic was complete we could now generate game statstics. We could count throw attempts (how many times a player released the disk), completions(how many passes were caught), turnovers (how many passes were not caught), average stall time (how long a player held the disk), 
+        and a overall completion percentage</p>
       </section>
       <section id="results" aria-labelledby="results-title">
         <h2 id="results-title">Results</h2>
+        <h3>Game 1</h3>
+        <p>Game to 3, excerpt from the 0:55–1:20 clip.</p>
+        <figure class="project-figure">
+          <video controls preload="none" width="1280" height="720" aria-label="Game 1 possession overlay">
+            <source src="figures/short-point/possession-overlay.mp4" type="video/mp4">
+            <a href="figures/short-point/possession-overlay.mp4">Open the possession overlay</a>
+          </video>
+          <figcaption>Combined player and disc tracking with inferred possession.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="figures/short-point/team-heatmap.png" width="2160" height="873" loading="lazy" alt="Game 1 field occupancy heatmaps for both teams.">
+          <figcaption>Where each team spent its tracked player time.</figcaption>
+        </figure>
+        <ul>
+          <li><a href="figures/short-point/player-tracking.mp4">Player tracking</a></li>
+          <li><a href="figures/short-point/disc-tracking.mp4">Disc tracking</a></li>
+          <li><a href="figures/short-point/top-down-movement.mp4">Top-down player movement</a></li>
+          <li><a href="figures/short-point/stats.csv">Download team and per-player stats (CSV)</a></li>
+        </ul>
+
+        <h3>Game 2</h3>
+        <p>Game to 3, Point 3.</p>
+        <figure class="project-figure">
+          <video controls preload="none" width="960" height="540" aria-label="Game 2 possession overlay">
+            <source src="figures/point-3/possession-overlay.mp4" type="video/mp4">
+            <a href="figures/point-3/possession-overlay.mp4">Open the possession overlay</a>
+          </video>
+          <figcaption>Combined player and disc tracking with inferred possession.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <img src="figures/point-3/team-heatmap.png" width="2160" height="873" loading="lazy" alt="Game 2 field occupancy heatmaps for both teams.">
+          <figcaption>Where each team spent its tracked player time.</figcaption>
+        </figure>
+        <ul>
+          <li><a href="figures/point-3/player-tracking.mp4">Player tracking</a></li>
+          <li><a href="figures/point-3/disc-tracking.mp4">Disc tracking</a></li>
+          <li><a href="figures/point-3/top-down-movement.mp4">Top-down player movement</a></li>
+          <li><a href="figures/point-3/stats.csv">Download team and per-player stats (CSV)</a></li>
+        </ul>
+
+        <div class="results-table" role="region" aria-label="Estimated stats from two clips" tabindex="0">
+          <table>
+            <caption>Estimated stats from two clips</caption>
+            <thead>
+              <tr>
+                <th scope="col">Clip</th>
+                <th scope="col">Detected throws</th>
+                <th scope="col">Completions</th>
+                <th scope="col">Estimated turnovers</th>
+                <th scope="col">Unresolved throws</th>
+                <th scope="col">Completion rate (resolved)</th>
+                <th scope="col">Average stall time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Game 1</th>
+                <td>5</td>
+                <td>4</td>
+                <td>0</td>
+                <td>1</td>
+                <td>100%</td>
+                <td>1.84 s</td>
+              </tr>
+              <tr>
+                <th scope="row">Game 2</th>
+                <td>11</td>
+                <td>6</td>
+                <td>2</td>
+                <td>3</td>
+                <td>75%</td>
+                <td>1.86 s</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       <section id="comparisons" aria-labelledby="comparisons-title">
         <h2 id="comparisons-title">Comparisons &amp; Findings</h2>

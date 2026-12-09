@@ -1,0 +1,18 @@
+scope,team,player_id,attempts,completions,confirmed_turnovers,unresolved,completion_pct_resolved,confirmed_completion_pct_all_attempts,stalls_measured,avg_stall_seconds
+clip,,,5,4,0,1,100.0,80.0,5,1.84
+team,Near-end team,,5,4,0,1,100.0,80.0,5,1.84
+player,Near-end team,1,0,0,0,0,,,0,
+player,Near-end team,2,1,1,0,0,100.0,100.0,1,2.44
+player,Near-end team,3,0,0,0,0,,,0,
+player,Near-end team,4,1,0,0,1,,0.0,1,1.63
+player,Near-end team,5,1,1,0,0,100.0,100.0,1,2.5
+player,Near-end team,6,1,1,0,0,100.0,100.0,1,1.77
+player,Near-end team,7,1,1,0,0,100.0,100.0,1,0.87
+team,Far-end team,,0,0,0,0,,,0,
+player,Far-end team,8,0,0,0,0,,,0,
+player,Far-end team,9,0,0,0,0,,,0,
+player,Far-end team,10,0,0,0,0,,,0,
+player,Far-end team,11,0,0,0,0,,,0,
+player,Far-end team,12,0,0,0,0,,,0,
+player,Far-end team,13,0,0,0,0,,,0,
+player,Far-end team,14,0,0,0,0,,,0,

@@ -38,6 +38,13 @@ h1 {
   letter-spacing: -0.06em;
 }
 
+.presentation-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .field {
   position: relative;
   min-width: 0;
@@ -145,6 +152,52 @@ h2 {
   font-size: clamp(1.5rem, 3.5vw, 2.2rem);
   line-height: 1.14;
   letter-spacing: -0.035em;
+}
+
+
+.project-figure {
+  margin: 1rem 0;
+}
+
+.project-figure img,
+.project-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.project-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.results-table {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+}
+
+.results-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.results-table caption {
+  padding-bottom: 0.5rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+.results-table th,
+.results-table td {
+  padding: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.results-table tbody th,
+.results-table td {
+  white-space: nowrap;
 }
 
 @media (max-width: 44rem) {
