@@ -26,7 +26,12 @@
       <a href="#motivation">Motivation</a>
       <a href="#approach">Approach</a>
       <a href="#implementation">Implementation</a>
+      <a class="toc-subsection" href="#player-tracking">Player Tracking</a>
+      <a class="toc-subsection" href="#disc-tracking">Disc Tracking</a>
+      <a class="toc-subsection" href="#game-statistics">Game Statistics</a>
       <a href="#results">Results</a>
+      <a class="toc-subsection" href="#game-1">Game 1</a>
+      <a class="toc-subsection" href="#game-2">Game 2</a>
       <a href="#comparisons">Comparisons &amp; Findings</a>
       <a href="#discussion">Problems &amp; Discussion</a>
     </nav>
@@ -35,7 +40,7 @@
       <section id="motivation" aria-labelledby="motivation-title">
         <h2 id="motivation-title">Motivation</h2>
         <p>Ultimate Frisbee, while growing in popularity, has limited technological advances concerning filming the sport and keeping track of stats. An ultimate disc is relatively small and gets thrown around the field at up to 50 mph. Combined with the common usage of drones to record games,
-          film is subjected to drifting, tilting, and camera shake making tracking discs extremely hard. As a result, stat tracking and using film for analysis is not a very viable option for most Ultimate Frisbee teams. Applications like Statto, a Professional Ultimate Frisbee stat tracker, attempt to solve this problem by allowing users to manually input disk passing and movement. While the app does have very helpful visualizations generated from this data, the manual input of data is subject to a lot of errors and needs to be replaced. Hence the creation of Frisbee In Motion: a true Ultimate Frisbee object detector with spatial awareness, disc and player tracking, trajectory analysis, and much more. </p>
+          film is subjected to drifting, tilting, and camera shake making tracking discs extremely hard. As a result, stat tracking and using film for analysis is not a very viable option for most Ultimate Frisbee teams. Applications like Statto, a Professional Ultimate Frisbee stat tracker, attempt to solve this problem by allowing users to manually input disc passing and movement. While the app does have very helpful visualizations generated from this data, the manual input of data is subject to a lot of errors and needs to be replaced. Hence the creation of Frisbee In Motion: a true Ultimate Frisbee object detector with spatial awareness, disc and player tracking, trajectory analysis, and much more. </p>
       </section>
       <section id="approach" aria-labelledby="approach-title">
         <h2 id="approach-title">Approach</h2>
@@ -51,8 +56,8 @@
           YOLO11s is a deep learning model developed by Ultralytics specifically for
           object deteciton. With its preset frisbee detection mode enabled, we utilized its results
           to set a baseline for detecting the disc in individual drone frames.
-          Since an ultimate frisbee disk is white, it struggled in the footage to differentiate
-          between different white objects and lost track of the disk multiple times.
+          Since an ultimate frisbee disc is white, it struggled in the footage to differentiate
+          between different white objects and lost track of the disc multiple times.
         </p>
         <figure class="project-figure">
           <video controls preload="metadata" aria-label="YOLO baseline disc detection">
@@ -61,8 +66,8 @@
           </video>
           <figcaption>YOLO baseline disc detection on Game to 3, Point 1.</figcaption>
         </figure>
-        <p>As seen in this clip where we ran the YOLO baseline, the model it did not pick up the disk
-          for the majority of frames frames and did confuse the disk with the white markers and jerseys on the field multiple times.
+        <p>As seen in this clip where we ran the YOLO baseline, the model it did not pick up the disc
+          for the majority of frames frames and did confuse the disc with the white markers and jerseys on the field multiple times.
           Thus, YOLO11 proves to be a helpful baseline and helped set development goals for better frisbee detection.
         </p>
         <p>
@@ -78,7 +83,7 @@
       </section>
       <section id="implementation" aria-labelledby="implementation-title">
         <h2 id="implementation-title">Implementation</h2>
-        <h3>Player Tracking</h3>
+        <h3 id="player-tracking">Player Tracking</h3>
         <figure class="project-figure">
           <img src="figures/darkvlight/player-tracking-masked-frame.jpg" width="1280" height="720" alt="Drone footage of an ultimate field with colored bounding boxes and numbered roster IDs for all 14 players.">
           <figcaption>Figure 2. All 14 Dark vs. Light players with roster IDs.</figcaption>
@@ -118,20 +123,36 @@
 
 
 
-        <h3>Disc Tracking</h3>
-        <h3>Game Statistics</h3>
-        <p>Once disk tracking and player tracking was completed, we needed to combine both streams of work to implement game statsitics.
-        To track the disc motion through players, we broke it down into four scenarios when the disk was: in flight, being caught, being held, and being released.
-        When the disk was in flight we were simply able to use TrackNet to detect and follow the disc across frames. When a player was going to catch the disk, 
-        we compared the discs movement and the players upper body (or top half of the YOLO11s box). If the disc is seen with the same player across multiple frames or if the disc slows or disappears near them, we have enough
-        evidence to conclude that the player had caught the disk. In order to detect if the disk was being held, once they caught it and the disk was not visible or able to 
-        be detected, we were able to breifly "infer" that they had possession of the disk. On release, we looked for whether the disc had been detected near the player who caught it to prevent any stray detections.
-        Once this logic was complete we could now generate game statstics. We could count throw attempts (how many times a player released the disk), completions(how many passes were caught), turnovers (how many passes were not caught), average stall time (how long a player held the disk), 
+        <h3 id="disc-tracking">Disc Tracking</h3>
+        <p>To track the disc, we built a temporal approach using TrackNet. We trained the model on consecutive frames to predict a heatmap for the disc's center, then decoded the heatmap into candidate positions. Across these clips, TrackNet follows the disc well while it is in flight but can lose it near catches and other occlusions, as shown in the examples below.</p>
+        <figure class="project-figure">
+          <video controls preload="none" width="1280" height="720" aria-label="TrackNet disc tracking on Game to 3, Point 1">
+            <source src="figures/disc-tracking/game_to_3_P1_tracknet_overlay.mp4" type="video/mp4">
+            <a href="figures/disc-tracking/game_to_3_P1_tracknet_overlay.mp4">Open the Point 1 TrackNet overlay</a>
+          </video>
+          <figcaption>Figure 6. TrackNet disc-tracking overlay on Game to 3, Point 1.</figcaption>
+        </figure>
+        <figure class="project-figure">
+          <video controls preload="none" width="1280" height="720" aria-label="TrackNet disc tracking on Game to 3, Point 2">
+            <source src="figures/disc-tracking/game_to_3_P2_tracknet_overlay.mp4" type="video/mp4">
+            <a href="figures/disc-tracking/game_to_3_P2_tracknet_overlay.mp4">Open the Point 2 TrackNet overlay</a>
+          </video>
+          <figcaption>Figure 7. TrackNet disc-tracking overlay on Game to 3, Point 2.</figcaption>
+        </figure>
+        <p>Because an individual detection can be a distractor, we also compared YOLO and TrackNet predictions using spatial gating and a Kalman filter. We reset temporal tracking state at camera cuts and render predictions as overlays for comparison. We also tested starting from a manually labeled disc position and searching near its last estimated location after an occlusion. This can preserve a track through some gaps, but it can drift onto distractors or lose the disc when it moves outside the search area. We found that spatial gating and Kalman filtering alone still struggle around catches. Combining disc tracking with player tracking is a promising way to maintain a track through catches, as we discuss in the Game Statistics section.</p>
+        <h3 id="game-statistics">Game Statistics</h3>
+        <p>Once disc tracking and player tracking was completed, we needed to combine both streams of work to implement game statsitics.
+        To track the disc motion through players, we broke it down into four scenarios when the disc was: in flight, being caught, being held, and being released.
+        When the disc was in flight we were simply able to use TrackNet to detect and follow the disc across frames. When a player was going to catch the disc,
+        we compared the disc's movement and the players upper body (or top half of the YOLO11s box). If the disc is seen with the same player across multiple frames or if the disc slows or disappears near them, we have enough
+        evidence to conclude that the player had caught the disc. In order to detect if the disc was being held, once they caught it and the disc was not visible or able to
+        be detected, we were able to breifly "infer" that they had possession of the disc. On release, we looked for whether the disc had been detected near the player who caught it to prevent any stray detections.
+        Once this logic was complete we could now generate game statstics. We could count throw attempts (how many times a player released the disc), completions(how many passes were caught), turnovers (how many passes were not caught), average stall time (how long a player held the disc),
         and a overall completion percentage</p>
       </section>
       <section id="results" aria-labelledby="results-title">
         <h2 id="results-title">Results</h2>
-        <h3>Game 1</h3>
+        <h3 id="game-1">Game 1</h3>
         <p>Game to 3, excerpt from the 0:55–1:20 clip.</p>
         <figure class="project-figure">
           <video controls preload="none" width="1280" height="720" aria-label="Game 1 possession overlay">
@@ -151,7 +172,7 @@
           <li><a href="figures/short-point/stats.csv">Download team and per-player stats (CSV)</a></li>
         </ul>
 
-        <h3>Game 2</h3>
+        <h3 id="game-2">Game 2</h3>
         <p>Game to 3, Point 3.</p>
         <figure class="project-figure">
           <video controls preload="none" width="960" height="540" aria-label="Game 2 possession overlay">
