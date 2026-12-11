@@ -55,9 +55,9 @@
           The entire project can be organized into a pipeline shown in Figure 1.
           To start, we used a pretrained You Only Look Once 11 (YOLO11s) model.
           YOLO11s is a deep learning model developed by Ultralytics specifically for
-          object deteciton. With its preset frisbee detection mode enabled, we utilized its results
+          object detection. With its preset frisbee detection mode enabled, we utilized its results
           to set a baseline for detecting the disc in individual drone frames.
-          Since an ultimate frisbee disc is white, it struggled in the footage to differentiate
+          Since an ultimate frisbee disc is white, the model struggled in the footage to differentiate
           between different white objects and lost track of the disc multiple times.
         </p>
         <figure class="project-figure">
@@ -67,17 +67,17 @@
           </video>
           <figcaption>YOLO baseline disc detection on Game to 3, Point 1.</figcaption>
         </figure>
-        <p>As seen in this clip where we ran the YOLO baseline, the model it did not pick up the disc
-          for the majority of frames frames and did confuse the disc with the white markers and jerseys on the field multiple times.
-          Thus, YOLO11 proves to be a helpful baseline and helped set development goals for better frisbee detection.
+        <p>As seen in this clip where we ran the YOLO baseline, the model did not pick up the disc
+          for the majority of frames and did confuse the disc with the white markers and jerseys on the field multiple times.
+          Thus, YOLO11 proved to be a helpful baseline and helped set development goals for better frisbee detection.
         </p>
         <p>
           We then branched the project into two development directions.
           One was implementing, training, and building off of TrackNet,
-          a neural network that can be trained to locate small, fast moving objects,
+          a neural network that can be trained to locate small, fast-moving objects,
           to help better track disc position. Another was utilizing a combination
           of YOLO11s and ByteTrack to track and ID every player on the field. ByteTrack is a detection algorithm
-          that can linke the detection YOLO11s find across frames.
+          that can link the detections YOLO11s finds across frames.
           We then combined the results of both the improved disc tracker and the
           new player tracker to generate statistics of the game.
         </p>
@@ -90,23 +90,23 @@
           <figcaption>Figure 2. All 14 Dark vs. Light players with roster IDs.</figcaption>
         </figure>
         <p>To implement player tracking, we utilize both YOLO11s and ByteTrack. Essentially
-        YOLO11s is able to individually detect each player in a frame and draws a box around them. Then ByteTrack links boxes
-        across consecturive frames so the same player keeps a consistent tracking ID as they move. Given that there are only 14 players on a point
-        at a time, we limit each frame to detect a max of 14 different IDs and try to perserve their IDs throghout the point.
-        However we did come accross a problem where if players came too close toether or overlapped, ByteTrack could change
-        player IDs, so we developed an algorithm to also track recent player's last position, recent direciton of movmenet, and jersey appearance to reconnect the detection
+        YOLO11s is able to individually detect each player in a frame and draw a box around them. Then ByteTrack links boxes
+        across consecutive frames so the same player keeps a consistent tracking ID as they move. Given that there are only 14 players on a point
+        at a time, we limit each frame to detect a maximum of 14 different IDs and try to preserve their IDs throughout the point.
+        However, we did come across a problem: if players came too close together or overlapped, ByteTrack could change
+        player IDs, so we developed an algorithm to also track each player's recent position, recent direction of movement, and jersey appearance to reconnect a detection
         to the right roster number. Figure 3 shows the roster tracking across consecutive frames.</p>
         <figure class="project-figure">
           <video controls preload="none" width="1280" height="720" poster="figures/darkvlight/player-tracking-masked-frame.jpg" aria-label="Player roster tracking">
             <source src="figures/darkvlight/player-tracking-masked-demo.mp4" type="video/mp4">
             <a href="figures/darkvlight/player-tracking-masked-demo.mp4">Open the video</a>
           </video>
-          <figcaption>Figure 3. Dark vs. Light roster tracking with all 14 players highlighted. </figcaption>
+          <figcaption>Figure 3. Dark vs. Light roster tracking with all 14 players highlighted.</figcaption>
         </figure>
 
-        <p>Once player tracking is set up, we began to generate top down movment of each player and the field. Essentially to get a top down view of the field, we used a homography
-        based off of different lines that came from the field such as the sidelines and the endzone markers. We then utilized
-        the bottom center of each player's box to traingulate their position on this top down field. Figure 4 shows the result of this top down generation.</p>
+        <p>Once player tracking was set up, we began to generate top-down movement for each player on the field. Essentially, to get a top-down view of the field, we used a homography
+        based on different field lines, such as the sidelines and the end-zone markers. We then utilized
+        the bottom center of each player's box to triangulate their position on this top-down field. Figure 4 shows the result of this top-down projection.</p>
         <figure class="project-figure">
           <video controls preload="none" width="1280" height="768" poster="figures/darkvlight/top-down-masked-frame.jpg" aria-label="Dark vs. Light top-down player movement with trails">
             <source src="figures/darkvlight/top-down-masked-demo.mp4" type="video/mp4">
@@ -115,7 +115,7 @@
           <figcaption>Figure 4. The same seven-second clip with player movement trails projected onto the top-down field.</figcaption>
         </figure>
 
-        <p>Because of this new orientation of the field we could now generate heat maps of each team, showing where each team spent most of the time
+        <p>Because of this new orientation of the field, we could now generate heat maps of each team, showing where each team spent most of its time
         on the field.</p>
         <figure class="project-figure">
           <img src="figures/darkvlight/team-heatmap.png" width="2160" height="873" alt="Side-by-side field occupancy heatmaps for the dark and light teams.">
@@ -144,14 +144,14 @@
         <p>We also tested starting from a manually labeled disc position and searching near its last estimated location after an occlusion, using spatial gating. The challenge was that the previous detection had to be correct. To test this, we manually annotated the correct position of the disc and ran tracking from there. It localized 22 of 54 visible frames (40.7%) and produced predictions on all 54.</p>
         <p>This approach can preserve a track through some gaps, but it still drifts onto distractors or loses the disc when it moves outside the search area. We found that spatial gating and Kalman filtering still struggle with catches. A promising way to maintain tracking through catches is to combine disc and player tracking, which we discuss in the next section.</p>
         <h3 id="game-statistics">Game Statistics</h3>
-        <p>Once disc tracking and player tracking was completed, we needed to combine both streams of work to implement game statsitics.
-        To track the disc motion through players, we broke it down into four scenarios when the disc was: in flight, being caught, being held, and being released.
-        When the disc was in flight we were simply able to use TrackNet to detect and follow the disc across frames. When a player was going to catch the disc,
-        we compared the disc's movement and the players upper body (or top half of the YOLO11s box). If the disc is seen with the same player across multiple frames or if the disc slows or disappears near them, we have enough
+        <p>Once disc tracking and player tracking were complete, we needed to combine both streams of work to implement game statistics.
+        To track the disc's motion through players, we broke it down into four scenarios: when the disc was in flight, being caught, being held, or being released.
+        When the disc was in flight, we were simply able to use TrackNet to detect and follow it across frames. When a player was going to catch the disc,
+        we compared the disc's movement and the player's upper body (or top half of the YOLO11s box). If the disc was seen with the same player across multiple frames, or if the disc slowed down or disappeared near them, we had enough
         evidence to conclude that the player had caught the disc. In order to detect if the disc was being held, once they caught it and the disc was not visible or able to
-        be detected, we were able to breifly "infer" that they had possession of the disc. On release, we looked for whether the disc had been detected near the player who caught it to prevent any stray detections.
-        Once this logic was complete we could now generate game statstics. We could count throw attempts (how many times a player released the disc), completions(how many passes were caught), turnovers (how many passes were not caught), average stall time (how long a player held the disc),
-        and a overall completion percentage</p>
+        be detected, we were able to briefly "infer" that they had possession of the disc. On release, we looked for whether the disc had been detected near the player who caught it to prevent any stray detections.
+        Once this logic was complete, we could generate game statistics. We could count throw attempts (how many times a player released the disc), completions (how many passes were caught), turnovers (how many passes were not caught), average stall time (how long a player held the disc),
+        and an overall completion percentage.</p>
       </section>
       <section id="results" aria-labelledby="results-title">
         <h2 id="results-title">Results</h2>
