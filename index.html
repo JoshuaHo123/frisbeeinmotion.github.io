@@ -32,7 +32,6 @@
       <a href="#results">Results</a>
       <a class="toc-subsection" href="#game-1">Game 1</a>
       <a class="toc-subsection" href="#game-2">Game 2</a>
-      <a href="#comparisons">Comparisons &amp; Findings</a>
       <a href="#discussion">Problems &amp; Discussion</a>
     </nav>
 
@@ -124,7 +123,7 @@
 
 
         <h3 id="disc-tracking">Disc Tracking</h3>
-        <p>To track the disc, we built a temporal approach using TrackNet. We trained the model on consecutive frames to predict a heatmap for the disc's center, then decoded the heatmap into candidate positions. Across these clips, TrackNet follows the disc well while it is in flight but can lose it near catches and other occlusions, as shown in the examples below.</p>
+        <p>To track the disc, we built a temporal approach using TrackNet. We trained the model on consecutive frames to predict a heatmap for the disc's center, then decoded the heatmap into candidate positions. We noticed that our TrackNet implementation tracks the disc very well in the air, but struggles near catches and in other situations involving occlusion, as shown in the examples below:</p>
         <figure class="project-figure">
           <video controls preload="none" width="1280" height="720" aria-label="TrackNet disc tracking on Game to 3, Point 1">
             <source src="figures/disc-tracking/game_to_3_P1_tracknet_overlay.mp4" type="video/mp4">
@@ -139,7 +138,9 @@
           </video>
           <figcaption>Figure 7. TrackNet disc-tracking overlay on Game to 3, Point 2.</figcaption>
         </figure>
-        <p>Because an individual detection can be a distractor, we also compared YOLO and TrackNet predictions using spatial gating and a Kalman filter. We reset temporal tracking state at camera cuts and render predictions as overlays for comparison. We also tested starting from a manually labeled disc position and searching near its last estimated location after an occlusion. This can preserve a track through some gaps, but it can drift onto distractors or lose the disc when it moves outside the search area. We found that spatial gating and Kalman filtering alone still struggle around catches. Combining disc tracking with player tracking is a promising way to maintain a track through catches, as we discuss in the Game Statistics section.</p>
+        <p>Since individual detections can be distractors, we also compared YOLO and TrackNet predictions with spatial gating and a Kalman filter. For temporal tracking, we reset the tracking state at camera cuts and render predictions as overlays for comparison.</p>
+        <p>We also tested starting from a manually labeled disc position and searching near its last estimated location after an occlusion, using spatial gating. The challenge was that the previous detection had to be correct. To test this, we manually annotated the correct position of the disc and ran tracking from there. It localized 22 of 54 visible frames (40.7%) and produced predictions on all 54.</p>
+        <p>This approach can preserve a track through some gaps, but it still drifts onto distractors or loses the disc when it moves outside the search area. We found that spatial gating and Kalman filtering still struggle with catches. A promising way to maintain tracking through catches is to combine disc and player tracking, which we discuss in the next section.</p>
         <h3 id="game-statistics">Game Statistics</h3>
         <p>Once disc tracking and player tracking was completed, we needed to combine both streams of work to implement game statsitics.
         To track the disc motion through players, we broke it down into four scenarios when the disc was: in flight, being caught, being held, and being released.
@@ -229,11 +230,11 @@
           </table>
         </div>
       </section>
-      <section id="comparisons" aria-labelledby="comparisons-title">
-        <h2 id="comparisons-title">Comparisons &amp; Findings</h2>
-      </section>
       <section id="discussion" aria-labelledby="discussion-title">
         <h2 id="discussion-title">Problems &amp; Discussion</h2>
+        <p>Currently, we see that TrackNet is much better than YOLO for independent disc tracking. It follows the disc well when it is in the air and keeps up with high-speed throws. Sideline masking and spatial matching with player-tracking boxes (essentially, spatial gating applied to players) eliminated many unwanted detections, resulting in a visibly smoother track across a point. We also found that we can generate a top-down view when we track the players and disc well. The homography struggles slightly because the footage does not show the entire field, which is a limitation of the source video.</p>
+        <p>Our biggest area for improvement is training TrackNet further with more game footage and more specific annotations, such as catches and turnovers. We can evaluate predictions against annotations, but a larger dataset will give us more robust measurements. We also need to make player tracking more reliable because roster IDs can change when players look similar or overlap during a point. Once we improve tracking, we can explore more advanced statistics, such as how long players hold the disc near the sideline.</p>
+        <p>We have frameworks for building a reliable tracking system for Ultimate, but we cannot rely on an out-of-the-box model alone. With more training, fine-tuning, and methods that build on the model outputs, we can improve our results. Over time, teams could use tools like this to ask deeper questions about their play without manually tracking or analyzing every clip.</p>
       </section>
     </main>
   </div>
